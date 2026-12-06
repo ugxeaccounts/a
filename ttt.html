@@ -1,0 +1,615 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTC Bias Pro</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#05070d;
+  --glass:rgba(18,23,36,.82);
+  --line:rgba(255,255,255,.09);
+  --green:#00ffb3;
+  --red:#ff416d;
+  --blue:#6c8dff;
+  --text:#f4f7ff;
+  --muted:#8490a8;
+}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 10% 0%,#14234d,transparent 45%),
+    radial-gradient(ellipse at 100% 100%,#251344,transparent 45%),
+    var(--bg);
+  color:var(--text);
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100dvh;
+}
+
+.shell{
+  min-height:100dvh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:8px;
+}
+
+.panel{
+  width:100%;
+  max-width:410px;
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--glass);
+  backdrop-filter:blur(30px);
+  -webkit-backdrop-filter:blur(30px);
+  box-shadow:0 20px 60px #0008,inset 0 1px #ffffff12;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:7px;
+}
+
+.brand{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:-.4px;
+}
+
+.brand span{color:var(--blue)}
+
+.live{
+  font-size:9px;
+  color:var(--green);
+  background:#00ffb312;
+  border:1px solid #00ffb326;
+  border-radius:20px;
+  padding:5px 8px;
+}
+
+.status{
+  font-size:9px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+
+.biasbox{
+  padding:10px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#ffffff08,#ffffff02);
+  border:1px solid var(--line);
+}
+
+.bias{
+  display:flex;
+  justify-content:space-between;
+  font-size:16px;
+  font-weight:900;
+}
+
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.muted{color:var(--muted)}
+
+.bar{
+  display:flex;
+  height:5px;
+  border-radius:10px;
+  overflow:hidden;
+  background:var(--red);
+  margin:8px 0;
+}
+
+.bar .b{
+  background:var(--green);
+  transition:width .4s;
+}
+
+.verdict{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+
+.tf{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:5px;
+  margin:7px 0;
+}
+
+.tf div{
+  text-align:center;
+  padding:7px 2px;
+  border-radius:10px;
+  background:#ffffff06;
+  border:1px solid var(--line);
+  font-size:9px;
+}
+
+.info{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px;
+}
+
+.info div{
+  padding:7px;
+  background:#ffffff05;
+  border:1px solid var(--line);
+  border-radius:10px;
+  font-size:9px;
+  color:#aab5cb;
+  overflow-wrap:anywhere;
+}
+
+.section-title{
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:#a8b6d4;
+  margin:10px 0 6px;
+}
+
+.tradegrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+
+.trade{
+  min-width:0;
+  border-radius:15px;
+  padding:8px;
+  background:#ffffff05;
+  border:1px solid var(--line);
+}
+
+.trade.buy{
+  border-top:2px solid var(--green);
+}
+
+.trade.sell{
+  border-top:2px solid var(--red);
+}
+
+.tradehead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11px;
+  font-weight:900;
+  margin-bottom:7px;
+}
+
+.level{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:3px;
+  padding:6px 0;
+  border-bottom:1px solid #ffffff08;
+}
+
+.level:last-child{border-bottom:0}
+
+.label{
+  color:var(--muted);
+  font-size:8px;
+  flex-shrink:0;
+}
+
+.price{
+  color:white;
+  font-size:11px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  user-select:text;
+  -webkit-user-select:text;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
+.copy{
+  border:0;
+  color:#a9b8d9;
+  background:#ffffff0b;
+  border-radius:6px;
+  padding:4px 5px;
+  font-size:8px;
+  flex-shrink:0;
+}
+
+.copy:active{background:#ffffff25}
+
+.actions{
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+
+button{
+  font-family:inherit;
+  cursor:pointer;
+}
+
+.action{
+  flex:1;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:9px 4px;
+  color:white;
+  font-size:10px;
+  font-weight:800;
+  background:#ffffff08;
+}
+
+.primary{
+  background:linear-gradient(135deg,#456dff,#8154ff);
+  border:0;
+}
+
+.note{
+  text-align:center;
+  font-size:8px;
+  color:#67738b;
+  margin-top:7px;
+  line-height:1.3;
+}
+
+@media(max-height:700px){
+  .shell{align-items:flex-start}
+  .panel{padding:8px}
+  .biasbox{padding:7px}
+  .tf div{padding:5px 2px}
+  .trade{padding:6px}
+  .level{padding:4px 0}
+  .section-title{margin:7px 0 4px}
+  .info div{padding:5px}
+  .note{margin-top:5px}
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="shell">
+<section class="panel">
+
+<header class="header">
+  <div class="brand">BTC <span>BIAS</span> PRO</div>
+  <div class="live">● LIVE MARKET</div>
+</header>
+
+<div class="status" id="status">Connecting to Binance...</div>
+
+<div class="biasbox">
+  <div class="bias">
+    <span class="green">BUY <span id="buy">—</span>%</span>
+    <span class="red">SELL <span id="sell">—</span>%</span>
+  </div>
+  <div class="bar"><div class="b" id="bar" style="width:50%"></div></div>
+  <div class="verdict" id="verdict">ANALYZING MARKET...</div>
+</div>
+
+<div class="tf" id="tf">
+  <div>M15<br>—</div>
+  <div>H1<br>—</div>
+  <div>H4<br>—</div>
+  <div>D1<br>—</div>
+</div>
+
+<div class="info">
+  <div id="quote">PRICE —</div>
+  <div id="book">ORDER BOOK —</div>
+  <div id="flow">FLOW —</div>
+  <div id="atrinfo">ATR —</div>
+</div>
+
+<div class="section-title">⚡ TRADE LEVELS</div>
+
+<div class="tradegrid">
+
+  <div class="trade buy">
+    <div class="tradehead">
+      <span class="green">▲ BUY</span>
+      <span class="muted" id="buyRR">RR —</span>
+    </div>
+
+    <div class="level">
+      <span class="label">ENTRY</span>
+      <span class="price" id="buyfrom" onclick="copyValue('buyfrom')">—</span>
+      <button class="copy" onclick="copyValue('buyfrom')">COPY</button>
+    </div>
+
+    <div class="level">
+      <span class="label">STOP</span>
+      <span class="price" id="buySL" onclick="copyValue('buySL')">—</span>
+      <button class="copy" onclick="copyValue('buySL')">COPY</button>
+    </div>
+
+    <div class="level">
+      <span class="label">TP1</span>
+      <span class="price" id="buyTP1" onclick="copyValue('buyTP1')">—</span>
+      <button class="copy" onclick="copyValue('buyTP1')">COPY</button>
+    </div>
+
+    <div class="level">
+      <span class="label">TP2</span>
+      <span class="price" id="buyTP2" onclick="copyValue('buyTP2')">—</span>
+      <button class="copy" onclick="copyValue('buyTP2')">COPY</button>
+    </div>
+  </div>
+
+  <div class="trade sell">
+    <div class="tradehead">
+      <span class="red">▼ SELL</span>
+      <span class="muted" id="sellRR">RR —</span>
+    </div>
+
+    <div class="level">
+      <span class="label">ENTRY</span>
+      <span class="price" id="sellfrom" onclick="copyValue('sellfrom')">—</span>
+      <button class="copy" onclick="copyValue('sellfrom')">COPY</button>
+    </div>
+
+    <div class="level">
+      <span class="label">STOP</span>
+      <span class="price" id="sellSL" onclick="copyValue('sellSL')">—</span>
+      <button class="copy" onclick="copyValue('sellSL')">COPY</button>
+    </div>
+
+    <div class="level">
+      <span class="label">TP1</span>
+      <span class="price" id="sellTP1" onclick="copyValue('sellTP1')">—</span>
+      <button class="copy" onclick="copyValue('sellTP1')">COPY</button>
+    </div>
+
+    <div class="level">
+      <span class="label">TP2</span>
+      <span class="price" id="sellTP2" onclick="copyValue('sellTP2')">—</span>
+      <button class="copy" onclick="copyValue('sellTP2')">COPY</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="actions">
+  <button class="action primary" onclick="copyAllLevels()">COPY ALL</button>
+  <button class="action" id="refresh">↻ REFRESH</button>
+</div>
+
+<div class="note">
+  Market analysis only • No orders executed • Levels are estimates
+</div>
+
+</section>
+</main>
+
+<script>
+const endpoint='https://api.binance.com/api/v3/klines';
+const frames=[['15m',.2,'M15'],['1h',.3,'H1'],['4h',.3,'H4'],['1d',.2,'D1']];
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
+
+async function copyValue(id){
+  const text=$(id).textContent.trim();
+  if(!text||text==='—')return;
+
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const t=document.createElement('textarea');
+    t.value=text;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+
+  $('status').textContent='COPIED: '+text;
+}
+
+async function copyAllLevels(){
+  const text=
+`BTCUSDT
+BUY ENTRY: ${$('buyfrom').textContent}
+BUY SL: ${$('buySL').textContent}
+BUY TP1: ${$('buyTP1').textContent}
+BUY TP2: ${$('buyTP2').textContent}
+BUY RR: ${$('buyRR').textContent}
+SELL ENTRY: ${$('sellfrom').textContent}
+SELL SL: ${$('sellSL').textContent}
+SELL TP1: ${$('sellTP1').textContent}
+SELL TP2: ${$('sellTP2').textContent}
+SELL RR: ${$('sellRR').textContent}`;
+
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const t=document.createElement('textarea');
+    t.value=text;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+
+  $('status').textContent='ALL LEVELS COPIED';
+}
+
+async function getBars(tf){
+  let res=await fetch(`${endpoint}?symbol=BTCUSDT&interval=${tf}&limit=250`);
+  if(!res.ok)throw Error('Feed HTTP '+res.status);
+  return (await res.json()).map(a=>({
+    t:a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5]
+  }));
+}
+
+function ema(v,p){
+  if(v.length<p)return [];
+  let out=Array(v.length).fill(null),k=2/(p+1);
+  let x=v.slice(0,p).reduce((a,b)=>a+b,0)/p;
+  out[p-1]=x;
+  for(let i=p;i<v.length;i++){
+    x=v[i]*k+v[i-1]*(1-k);
+    out[i]=x;
+  }
+  return out;
+}
+
+function rsi(v,p=14){
+  if(v.length<=p)return 50;
+  let gain=0,loss=0;
+  for(let i=1;i<=p;i++){
+    let d=v[i]-v[i-1];
+    gain+=Math.max(d,0);
+    loss+=Math.max(-d,0);
+  }
+  gain/=p;loss/=p;
+  for(let i=p+1;i<v.length;i++){
+    let d=v[i]-v[i-1];
+    gain=(gain*(p-1)+Math.max(d,0))/p;
+    loss=(loss*(p-1)+Math.max(-d,0))/p;
+  }
+  return loss===0?100:100-100/(1+gain/loss);
+}
+
+function atr(b,p=14){
+  let tr=[];
+  for(let i=1;i<b.length;i++){
+    tr.push(Math.max(
+      b[i].h-b[i].l,
+      Math.abs(b[i].h-b[i-1].c),
+      Math.abs(b[i].l-b[i-1].c)
+    ));
+  }
+  return tr.slice(-p).reduce((a,x)=>a+x,0)/Math.min(p,tr.length);
+}
+
+function score(b){
+  let v=b.map(x=>x.c),i=v.length-1,price=v[i];
+  let f=ema(v,20),s=ema(v,50),t=ema(v,200);
+  if(!f[i]||!s[i]||!t[i])return {ok:false,score:0};
+
+  let trend=(price>f[i]?.33:-.33)+(f[i]>s[i]?.33:-.33)+(s[i]>t[i]?.34:-.34);
+  let m12=ema(v,12),m26=ema(v,26);
+  let hist=(m12[i]-m26[i])-(m12[i-1]-m26[i-1]);
+  let mac=Math.sign(hist);
+  let rs=Math.max(-1,Math.min(1,(rsi(v)-50)/20));
+  let st=v[i]>v[i-1]?.5:-.5;
+  let a=atr(b);
+  let mid=v.slice(-20).reduce((x,y)=>x+y,0)/20;
+  let sd=Math.sqrt(v.slice(-20).reduce((z,x)=>z+(x-mid)**2,0)/20);
+  let bb=Math.max(-1,Math.min(1,(price-mid)/(2*sd||1)));
+
+  let result=Math.max(-1,Math.min(1,
+    .30*trend+.20*mac+.20*Math.sign(price-v[Math.max(0,i-5)])+.15*rs+.10*st+.05*bb
+  ));
+
+  return {ok:true,score:result,rsi:rsi(v),atr:a};
+}
+
+function swingLevels(b,price,a){
+  let look=b.slice(-300);
+  let supports=look.filter(x=>x.l<price).map(x=>x.l).sort((x,y)=>y-x);
+  let resists=look.filter(x=>x.h>price).map(x=>x.h).sort((x,y)=>x-y);
+  let s1=supports[0]??price-2*a;
+  let s2=supports.find(x=>x<s1)??s1-1.5*a;
+  let r1=resists[0]??price+2*a;
+  let r2=resists.find(x=>x>r1)??r1+1.5*a;
+  return {s1,s2,r1,r2};
+}
+
+async function update(){
+  $('status').textContent='SYNCING MARKET DATA...';
+
+  try{
+    let all=await Promise.all(frames.map(async f=>({
+      tf:f[0],w:f[1],name:f[2],bars:await getBars(f[0])
+    })));
+
+    let scored=all.map(x=>({...x,...score(x.bars)}));
+    let valid=scored.filter(x=>x.ok);
+    if(!valid.length)throw Error('Indicators warming up');
+
+    let weighted=valid.reduce((a,x)=>a+x.score*x.w,0)/
+      valid.reduce((a,x)=>a+x.w,0);
+
+    let buy=100/(1+Math.exp(-5*weighted));
+    let sell=100-buy;
+
+    let price=all[0].bars.at(-1).c;
+    let bar1=all[1].bars;
+    let atr1=score(bar1).atr;
+    let levels=swingLevels(bar1,price,atr1);
+
+    let buyFrom=levels.s1+.15*atr1;
+    let buySL=levels.s1-.6*atr1;
+    let sellFrom=levels.r1-.15*atr1;
+    let sellSL=levels.r1+.6*atr1;
+
+    let buyRisk=Math.max(buyFrom-buySL,atr1*.01);
+    let sellRisk=Math.max(sellSL-sellFrom,atr1*.01);
+    let buyRR=(levels.r1-buyFrom)/buyRisk;
+    let sellRR=(sellFrom-levels.s1)/sellRisk;
+
+    $('buy').textContent=buy.toFixed(1);
+    $('sell').textContent=sell.toFixed(1);
+    $('bar').style.width=buy+'%';
+
+    $('verdict').textContent=
+      buy>=70?'STRONG BUY BIAS':
+      buy>=58?'BUY BIAS':
+      sell>=70?'STRONG SELL BIAS':
+      sell>=58?'SELL BIAS':'NEUTRAL / WAIT';
+
+    $('tf').innerHTML=scored.map(x=>
+      `<div class="${x.score>.1?'green':x.score<-.1?'red':'muted'}">
+      ${x.name}<br>${x.ok?(x.score>.1?'▲ UP':x.score<-.1?'▼ DOWN':'— FLAT'):'—'}
+      </div>`
+    ).join('');
+
+    $('quote').textContent='PRICE '+fmt(price);
+    $('book').textContent='BOOK: PUBLIC FEED';
+    $('flow').textContent='FLOW: OHLCV';
+    $('atrinfo').textContent='ATR(H1) '+fmt(atr1);
+
+    $('buyfrom').textContent=fmt(buyFrom);
+    $('buySL').textContent=fmt(buySL);
+    $('buyTP1').textContent=fmt(levels.r1);
+    $('buyTP2').textContent=fmt(levels.r2);
+    $('buyRR').textContent='RR '+fmt(buyRR);
+
+    $('sellfrom').textContent=fmt(sellFrom);
+    $('sellSL').textContent=fmt(sellSL);
+    $('sellTP1').textContent=fmt(levels.s1);
+    $('sellTP2').textContent=fmt(levels.s2);
+    $('sellRR').textContent='RR '+fmt(sellRR);
+
+    $('status').textContent='● LIVE • '+new Date().toLocaleTimeString();
+
+  }catch(e){
+    $('status').textContent='FEED UNAVAILABLE';
+    $('verdict').textContent=e.message;
+  }
+}
+
+$('refresh').onclick=update;
+update();
+setInterval(update,60000);
+</script>
+</body>
+</html>
+```
