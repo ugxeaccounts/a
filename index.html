@@ -1,614 +1,657 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BTC Bias Pro</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c16">
+<title>BTC Bias Pro — iOS Dashboard</title>
 <style>
-*{box-sizing:border-box}
-
 :root{
-  --bg:#05070d;
-  --glass:rgba(18,23,36,.82);
-  --line:rgba(255,255,255,.09);
-  --green:#00ffb3;
-  --red:#ff416d;
-  --blue:#6c8dff;
-  --text:#f4f7ff;
-  --muted:#8490a8;
+  color-scheme:dark;
+  --bg:#070a12;--glass:rgba(19,25,40,.78);--line:rgba(255,255,255,.095);
+  --white:#f4f7ff;--muted:#8d9ab1;--green:#32f2a1;--red:#ff5578;
+  --gold:#ffd66b;--blue:#91a4ff;
 }
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:var(--bg)}
 body{
-  margin:0;
-  background:
-    radial-gradient(ellipse at 10% 0%,#14234d,transparent 45%),
-    radial-gradient(ellipse at 100% 100%,#251344,transparent 45%),
-    var(--bg);
-  color:var(--text);
-  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  min-height:100dvh;
+  margin:0;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+  background:radial-gradient(ellipse at 8% 0%,#1b2b52 0,transparent 38%),
+             radial-gradient(ellipse at 100% 68%,#2a1744 0,transparent 37%),
+             linear-gradient(155deg,#080b14,#080b13 58%,#0e1020);
 }
-
-.shell{
-  min-height:100dvh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:8px;
-}
-
-.panel{
-  width:100%;
-  max-width:410px;
-  padding:11px;
-  border:1px solid var(--line);
-  border-radius:24px;
-  background:var(--glass);
-  backdrop-filter:blur(30px);
-  -webkit-backdrop-filter:blur(30px);
-  box-shadow:0 20px 60px #0008,inset 0 1px #ffffff12;
-}
-
-.header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:7px;
-}
-
-.brand{
-  font-size:15px;
-  font-weight:900;
-  letter-spacing:-.4px;
-}
-
-.brand span{color:var(--blue)}
-
-.live{
-  font-size:9px;
-  color:var(--green);
-  background:#00ffb312;
-  border:1px solid #00ffb326;
-  border-radius:20px;
-  padding:5px 8px;
-}
-
-.status{
-  font-size:9px;
-  color:var(--muted);
-  margin-bottom:8px;
-}
-
-.biasbox{
-  padding:10px;
-  border-radius:16px;
-  background:linear-gradient(135deg,#ffffff08,#ffffff02);
-  border:1px solid var(--line);
-}
-
-.bias{
-  display:flex;
-  justify-content:space-between;
-  font-size:16px;
-  font-weight:900;
-}
-
-.green{color:var(--green)}
-.red{color:var(--red)}
-.blue{color:var(--blue)}
-.muted{color:var(--muted)}
-
-.bar{
-  display:flex;
-  height:5px;
-  border-radius:10px;
-  overflow:hidden;
-  background:var(--red);
-  margin:8px 0;
-}
-
-.bar .b{
-  background:var(--green);
-  transition:width .4s;
-}
-
-.verdict{
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.5px;
-}
-
-.tf{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:5px;
-  margin:7px 0;
-}
-
-.tf div{
-  text-align:center;
-  padding:7px 2px;
-  border-radius:10px;
-  background:#ffffff06;
-  border:1px solid var(--line);
-  font-size:9px;
-}
-
-.info{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:5px;
-}
-
-.info div{
-  padding:7px;
-  background:#ffffff05;
-  border:1px solid var(--line);
-  border-radius:10px;
-  font-size:9px;
-  color:#aab5cb;
-  overflow-wrap:anywhere;
-}
-
-.section-title{
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-  color:#a8b6d4;
-  margin:10px 0 6px;
-}
-
-.tradegrid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:6px;
-}
-
-.trade{
-  min-width:0;
-  border-radius:15px;
-  padding:8px;
-  background:#ffffff05;
-  border:1px solid var(--line);
-}
-
-.trade.buy{
-  border-top:2px solid var(--green);
-}
-
-.trade.sell{
-  border-top:2px solid var(--red);
-}
-
-.tradehead{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-size:11px;
-  font-weight:900;
-  margin-bottom:7px;
-}
-
-.level{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:3px;
-  padding:6px 0;
-  border-bottom:1px solid #ffffff08;
-}
-
-.level:last-child{border-bottom:0}
-
-.label{
-  color:var(--muted);
-  font-size:8px;
-  flex-shrink:0;
-}
-
-.price{
-  color:white;
-  font-size:11px;
-  font-weight:800;
-  font-variant-numeric:tabular-nums;
-  cursor:pointer;
-  user-select:text;
-  -webkit-user-select:text;
-  text-align:right;
-  overflow-wrap:anywhere;
-}
-
-.copy{
-  border:0;
-  color:#a9b8d9;
-  background:#ffffff0b;
-  border-radius:6px;
-  padding:4px 5px;
-  font-size:8px;
-  flex-shrink:0;
-}
-
-.copy:active{background:#ffffff25}
-
-.actions{
-  display:flex;
-  gap:6px;
-  margin-top:8px;
-}
-
-button{
-  font-family:inherit;
-  cursor:pointer;
-}
-
-.action{
-  flex:1;
-  border:1px solid var(--line);
-  border-radius:11px;
-  padding:9px 4px;
-  color:white;
-  font-size:10px;
-  font-weight:800;
-  background:#ffffff08;
-}
-
-.primary{
-  background:linear-gradient(135deg,#456dff,#8154ff);
-  border:0;
-}
-
-.note{
-  text-align:center;
-  font-size:8px;
-  color:#67738b;
-  margin-top:7px;
-  line-height:1.3;
-}
-
-@media(max-height:700px){
-  .shell{align-items:flex-start}
-  .panel{padding:8px}
-  .biasbox{padding:7px}
-  .tf div{padding:5px 2px}
-  .trade{padding:6px}
-  .level{padding:4px 0}
-  .section-title{margin:7px 0 4px}
-  .info div{padding:5px}
-  .note{margin-top:5px}
-}
-
+.app{width:min(100%,460px);margin:0 auto;padding:10px 12px 18px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 12px 35px #0005,inset 0 1px 0 #ffffff0c;
+  backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:3px 2px 9px}
+.brand{font-size:17px;font-weight:900;letter-spacing:-.55px}.brand span{color:var(--blue)}
+.status-pill{font-size:9px;font-weight:800;letter-spacing:.45px;color:var(--green);padding:6px 9px;
+  border:1px solid #32f2a133;background:#32f2a110;border-radius:20px;white-space:nowrap}
+.summary{padding:12px 13px;margin-bottom:9px}
+.summary-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pair{font-size:10px;color:var(--muted);letter-spacing:.6px;font-weight:700}
+.last-price{font-size:25px;line-height:1.15;font-weight:850;letter-spacing:-.8px;margin-top:4px;font-variant-numeric:tabular-nums}
+.source{font-size:9px;color:var(--muted);margin-top:4px}
+.bias{text-align:right;font-size:12px;font-weight:850;line-height:1.9;white-space:nowrap}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.muted{color:var(--muted)}
+.biasbar{height:6px;display:flex;overflow:hidden;border-radius:20px;background:var(--red);margin-top:10px}
+.biasbar>div{height:100%;width:50%;background:var(--green);transition:width .25s}
+.verdict{font-size:10px;font-weight:850;letter-spacing:.45px;margin-top:8px;color:var(--gold)}
+.chart-card{padding:9px;margin-bottom:9px}
+.chart-head{display:flex;align-items:center;justify-content:space-between;padding:1px 2px 8px}
+.chart-title{font-size:11px;font-weight:850;letter-spacing:.7px}
+.chart-source{font-size:9px;color:var(--blue);background:#91a4ff12;border:1px solid #91a4ff2b;border-radius:20px;padding:5px 8px}
+.chart-frame{height:235px;overflow:hidden;border-radius:13px;background:#0b101b;border:1px solid #ffffff0b}
+.chart-frame iframe{display:block;width:100%;height:100%;border:0}
+.tf{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+.tf-item{min-width:0;text-align:center;padding:6px 2px;border-radius:10px;background:#ffffff07;border:1px solid #ffffff0b}
+.tf-name{font-size:9px;color:var(--muted)}.tf-state{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;font-weight:800;margin-top:3px;white-space:nowrap}
+.details{padding:9px 11px;margin-bottom:9px}
+.line{font:9px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c1cada;overflow-wrap:anywhere}
+.line + .line{margin-top:2px}
+.section-title{font-size:10px;font-weight:900;letter-spacing:.8px;color:#dce5fb;margin:0 0 7px}
+.levels{padding:10px 11px;margin-bottom:8px}
+.entry-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff0c}
+.entry-row:last-of-type{border-bottom:0}
+.entry-label{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+.entry-value{display:flex;align-items:center;gap:7px;min-width:0}
+.price{font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+.copy-btn{appearance:none;border:1px solid #ffffff19;background:#ffffff0d;color:#f4f7ff;border-radius:9px;
+  padding:6px 9px;font:800 9px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap}
+.copy-btn:active{transform:scale(.97);background:#ffffff20}
+.sublevels{display:flex;gap:12px;flex-wrap:wrap;padding:1px 0 7px 0;font:9px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b8c5dc}
+.sublevels strong{color:#eef3ff;font-weight:700}
+.copy-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.refresh-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.refresh-btn{appearance:none;border:1px solid #ffffff17;background:#ffffff0b;color:#eaf0ff;border-radius:11px;padding:9px 12px;font-size:10px;font-weight:800}
+.timestamp{font:9px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-align:right;flex:1}
+.footer{text-align:center;color:#75829a;font-size:8px;line-height:1.45;padding:2px 6px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,15px);
+  opacity:0;pointer-events:none;padding:9px 14px;border-radius:20px;background:#eef4ff;color:#111827;
+  font-size:11px;font-weight:800;box-shadow:0 8px 25px #0007;transition:.2s;z-index:10;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:760px){.app{padding-top:6px}.chart-frame{height:185px}.summary{padding:10px 12px}.details{padding:7px 10px}.levels{padding:8px 10px}.entry-row{padding:5px 0}}
+@media(max-width:360px){.app{padding-left:8px;padding-right:8px}.last-price{font-size:22px}.chart-frame{height:190px}.price{font-size:11px}.copy-btn{padding:5px 7px}}
 </style>
 </head>
-
 <body>
+<main class="app">
+  <header class="top">
+    <div class="brand">BTC BIAS <span>PRO</span></div>
+    <div class="status-pill" id="feedStatus">● CONNECTING</div>
+  </header>
 
-<main class="shell">
-<section class="panel">
+  <section class="glass summary">
+    <div class="summary-row">
+      <div>
+        <div class="pair">BTCUSD · MARKET OVERVIEW</div>
+        <div class="last-price" id="lastPrice">—</div>
+        <div class="source">Analysis feed: Binance BTCUSDT</div>
+      </div>
+      <div class="bias">
+        <div class="green">BUY&nbsp; <span id="buyPct">—</span>%</div>
+        <div class="red">SELL&nbsp; <span id="sellPct">—</span>%</div>
+      </div>
+    </div>
+    <div class="biasbar"><div id="buyBar"></div></div>
+    <div class="verdict" id="verdict">ANALYZING MARKET…</div>
+  </section>
 
-<header class="header">
-  <div class="brand">BTC <span>BIAS</span> PRO</div>
-  <div class="live">● LIVE MARKET</div>
-</header>
+  <section class="glass chart-card">
+    <div class="chart-head">
+      <div class="chart-title">BTCUSD · LIVE CHART</div>
+      <div class="chart-source">15 MIN · TRADINGVIEW</div>
+    </div>
+    <div class="chart-frame">
+      <iframe
+        title="BTCUSD candlestick chart"
+        src="https://www.tradingview.com/widgetembed/?symbol=COINBASE%3ABTCUSD&interval=15&theme=dark&style=1&locale=en&toolbarbg=%230b101b&hide_top_toolbar=0&hide_side_toolbar=1&allow_symbol_change=0&save_image=0&withdateranges=0&details=0&hotlist=0&calendar=0&studies=[]"
+        loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="tf" id="timeframes">
+      <div class="tf-item"><div class="tf-name">M15</div><div class="tf-state muted">LOADING</div></div>
+      <div class="tf-item"><div class="tf-name">H1</div><div class="tf-state muted">LOADING</div></div>
+      <div class="tf-item"><div class="tf-name">H4</div><div class="tf-state muted">LOADING</div></div>
+      <div class="tf-item"><div class="tf-name">D1</div><div class="tf-state muted">LOADING</div></div>
+    </div>
+  </section>
 
-<div class="status" id="status">Connecting to Binance...</div>
+  <section class="glass details">
+    <div class="line" id="tickFlow">Tick flow 300s: loading…</div>
+    <div class="line" id="orderBook">Order book: loading…</div>
+    <div class="line" id="quoteLine">Bid — Ask — Spread — ATR(H1) —</div>
+  </section>
 
-<div class="biasbox">
-  <div class="bias">
-    <span class="green">BUY <span id="buy">—</span>%</span>
-    <span class="red">SELL <span id="sell">—</span>%</span>
+  <section class="glass levels">
+    <div class="section-title">WHERE TO BUY / SELL</div>
+    <div class="entry-row">
+      <span class="entry-label green">BUY from</span>
+      <div class="entry-value">
+        <span class="price green" id="buyFrom">—</span>
+        <button class="copy-btn" id="copyBuy" type="button">COPY</button>
+      </div>
+    </div>
+    <div class="sublevels">
+      <span>SL <strong id="buySL">—</strong></span>
+      <span>TP1 <strong id="buyTP1">—</strong></span>
+      <span>TP2 <strong id="buyTP2">—</strong></span>
+      <span>RR <strong id="buyRR">—</strong></span>
+    </div>
+    <div class="entry-row">
+      <span class="entry-label red">SELL from</span>
+      <div class="entry-value">
+        <span class="price red" id="sellFrom">—</span>
+        <button class="copy-btn" id="copySell" type="button">COPY</button>
+      </div>
+    </div>
+    <div class="sublevels">
+      <span>SL <strong id="sellSL">—</strong></span>
+      <span>TP1 <strong id="sellTP1">—</strong></span>
+      <span>TP2 <strong id="sellTP2">—</strong></span>
+      <span>RR <strong id="sellRR">—</strong></span>
+    </div>
+    <div class="copy-actions">
+      <button class="copy-btn" id="copyBoth" type="button">COPY BUY + SELL</button>
+      <button class="copy-btn" id="refresh" type="button">↻ REFRESH</button>
+    </div>
+  </section>
+
+  <div class="refresh-row">
+    <div class="timestamp" id="serverTime">Server: —</div>
   </div>
-  <div class="bar"><div class="b" id="bar" style="width:50%"></div></div>
-  <div class="verdict" id="verdict">ANALYZING MARKET...</div>
-</div>
-
-<div class="tf" id="tf">
-  <div>M15<br>—</div>
-  <div>H1<br>—</div>
-  <div>H4<br>—</div>
-  <div>D1<br>—</div>
-</div>
-
-<div class="info">
-  <div id="quote">PRICE —</div>
-  <div id="book">ORDER BOOK —</div>
-  <div id="flow">FLOW —</div>
-  <div id="atrinfo">ATR —</div>
-</div>
-
-<div class="section-title">⚡ TRADE LEVELS</div>
-
-<div class="tradegrid">
-
-  <div class="trade buy">
-    <div class="tradehead">
-      <span class="green">▲ BUY</span>
-      <span class="muted" id="buyRR">RR —</span>
-    </div>
-
-    <div class="level">
-      <span class="label">ENTRY</span>
-      <span class="price" id="buyfrom" onclick="copyValue('buyfrom')">—</span>
-      <button class="copy" onclick="copyValue('buyfrom')">COPY</button>
-    </div>
-
-    <div class="level">
-      <span class="label">STOP</span>
-      <span class="price" id="buySL" onclick="copyValue('buySL')">—</span>
-      <button class="copy" onclick="copyValue('buySL')">COPY</button>
-    </div>
-
-    <div class="level">
-      <span class="label">TP1</span>
-      <span class="price" id="buyTP1" onclick="copyValue('buyTP1')">—</span>
-      <button class="copy" onclick="copyValue('buyTP1')">COPY</button>
-    </div>
-
-    <div class="level">
-      <span class="label">TP2</span>
-      <span class="price" id="buyTP2" onclick="copyValue('buyTP2')">—</span>
-      <button class="copy" onclick="copyValue('buyTP2')">COPY</button>
-    </div>
+  <div class="footer">
+    Browser edition: public exchange data, not your MT5 broker feed. Tick flow and depth are exchange estimates.<br>
+    Bias and levels are statistical estimates, not a guarantee. No orders are placed.
   </div>
-
-  <div class="trade sell">
-    <div class="tradehead">
-      <span class="red">▼ SELL</span>
-      <span class="muted" id="sellRR">RR —</span>
-    </div>
-
-    <div class="level">
-      <span class="label">ENTRY</span>
-      <span class="price" id="sellfrom" onclick="copyValue('sellfrom')">—</span>
-      <button class="copy" onclick="copyValue('sellfrom')">COPY</button>
-    </div>
-
-    <div class="level">
-      <span class="label">STOP</span>
-      <span class="price" id="sellSL" onclick="copyValue('sellSL')">—</span>
-      <button class="copy" onclick="copyValue('sellSL')">COPY</button>
-    </div>
-
-    <div class="level">
-      <span class="label">TP1</span>
-      <span class="price" id="sellTP1" onclick="copyValue('sellTP1')">—</span>
-      <button class="copy" onclick="copyValue('sellTP1')">COPY</button>
-    </div>
-
-    <div class="level">
-      <span class="label">TP2</span>
-      <span class="price" id="sellTP2" onclick="copyValue('sellTP2')">—</span>
-      <button class="copy" onclick="copyValue('sellTP2')">COPY</button>
-    </div>
-  </div>
-
-</div>
-
-<div class="actions">
-  <button class="action primary" onclick="copyAllLevels()">COPY ALL</button>
-  <button class="action" id="refresh">↻ REFRESH</button>
-</div>
-
-<div class="note">
-  Market analysis only • No orders executed • Levels are estimates
-</div>
-
-</section>
 </main>
+<div class="toast" id="toast">Copied</div>
 
 <script>
-const endpoint='https://api.binance.com/api/v3/klines';
-const frames=[['15m',.2,'M15'],['1h',.3,'H1'],['4h',.3,'H4'],['1d',.2,'D1']];
-const $=id=>document.getElementById(id);
-const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
+'use strict';
 
-async function copyValue(id){
-  const text=$(id).textContent.trim();
-  if(!text||text==='—')return;
+// Browser version of BTC_Bias_Pro.mq5.
+// MQL5 broker rates/ticks/order book are not exposed to a standalone HTML page.
+// This port uses Binance public BTCUSDT market data and the Coinbase BTCUSD chart.
+const API = 'https://api.binance.com/api/v3';
+const CONFIG = {
+  timeframes: [
+    { interval: '15m', weight: 0.20, name: 'M15' },
+    { interval: '1h',  weight: 0.30, name: 'H1'  },
+    { interval: '4h',  weight: 0.30, name: 'H4'  },
+    { interval: '1d',  weight: 0.20, name: 'D1'  }
+  ],
+  emaFast: 20, emaSlow: 50, emaTrend: 200,
+  rsiPeriod: 14, adxPeriod: 14, atrPeriod: 14, bbPeriod: 20,
+  tickWindowSec: 300, bookRangePct: 0.30,
+  weightTech: 0.70, weightFlow: 0.20, weightBook: 0.10,
+  sensitivity: 2.5,
+  levelLookback: 300, swing: 4,
+  slAtr: 0.60, entryAtr: 0.15,
+  refreshMs: 15000
+};
 
-  try{
-    await navigator.clipboard.writeText(text);
-  }catch(e){
-    const t=document.createElement('textarea');
-    t.value=text;
-    document.body.appendChild(t);
-    t.select();
-    document.execCommand('copy');
-    t.remove();
+const $ = id => document.getElementById(id);
+let latest = null;
+let refreshing = false;
+let refreshTimer = null;
+
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+function sign(x) { return x > 0 ? 1 : (x < 0 ? -1 : 0); }
+function fmt(x, digits = 2) {
+  return Number.isFinite(x) ? x.toLocaleString('en-US', {
+    minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false
+  }) : '—';
+}
+function priceDigits(price) {
+  if (!Number.isFinite(price)) return 2;
+  return price >= 100 ? 2 : price >= 1 ? 3 : 5;
+}
+function setStatus(text, live = false) {
+  $('feedStatus').textContent = (live ? '● ' : '● ') + text;
+  $('feedStatus').style.color = live ? 'var(--green)' : 'var(--gold)';
+  $('feedStatus').style.borderColor = live ? '#32f2a133' : '#ffd66b33';
+  $('feedStatus').style.background = live ? '#32f2a110' : '#ffd66b10';
+}
+function toast(message) {
+  const node = $('toast');
+  node.textContent = message;
+  node.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove('show'), 1500);
+}
+async function copyText(text, label) {
+  if (!text || text === '—') { toast('Price is not ready yet'); return; }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      const ok = document.execCommand('copy'); area.remove();
+      if (!ok) throw new Error('Clipboard unavailable');
+    }
+    toast(label + ' copied');
+  } catch (err) {
+    toast('Copy blocked by browser');
   }
-
-  $('status').textContent='COPIED: '+text;
 }
 
-async function copyAllLevels(){
-  const text=
-`BTCUSDT
-BUY ENTRY: ${$('buyfrom').textContent}
-BUY SL: ${$('buySL').textContent}
-BUY TP1: ${$('buyTP1').textContent}
-BUY TP2: ${$('buyTP2').textContent}
-BUY RR: ${$('buyRR').textContent}
-SELL ENTRY: ${$('sellfrom').textContent}
-SELL SL: ${$('sellSL').textContent}
-SELL TP1: ${$('sellTP1').textContent}
-SELL TP2: ${$('sellTP2').textContent}
-SELL RR: ${$('sellRR').textContent}`;
-
-  try{
-    await navigator.clipboard.writeText(text);
-  }catch(e){
-    const t=document.createElement('textarea');
-    t.value=text;
-    document.body.appendChild(t);
-    t.select();
-    document.execCommand('copy');
-    t.remove();
-  }
-
-  $('status').textContent='ALL LEVELS COPIED';
+async function fetchJSON(url) {
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response.json();
 }
-
-async function getBars(tf){
-  let res=await fetch(`${endpoint}?symbol=BTCUSDT&interval=${tf}&limit=250`);
-  if(!res.ok)throw Error('Feed HTTP '+res.status);
-  return (await res.json()).map(a=>({
-    t:a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5]
+async function getBars(interval) {
+  const limit = Math.min(1000, Math.max(CONFIG.levelLookback + 5, 260));
+  const rows = await fetchJSON(`${API}/klines?symbol=BTCUSDT&interval=${interval}&limit=${limit}`);
+  return rows.map(a => ({
+    time: +a[0], open: +a[1], high: +a[2], low: +a[3], close: +a[4], volume: +a[5]
   }));
 }
 
-function ema(v,p){
-  if(v.length<p)return [];
-  let out=Array(v.length).fill(null),k=2/(p+1);
-  let x=v.slice(0,p).reduce((a,b)=>a+b,0)/p;
-  out[p-1]=x;
-  for(let i=p;i<v.length;i++){
-    x=v[i]*k+v[i-1]*(1-k);
-    out[i]=x;
+// Exponential moving average; returns null until the initial seed is available.
+function emaSeries(values, period) {
+  const out = Array(values.length).fill(null);
+  // Find the first finite value so EMA can also process MACD arrays with a null prefix.
+  const start = values.findIndex(Number.isFinite);
+  if (start < 0 || values.length - start < period) return out;
+  let seed = 0;
+  for (let i = start; i < start + period; i++) {
+    if (!Number.isFinite(values[i])) return out;
+    seed += values[i];
+  }
+  let current = seed / period;
+  out[start + period - 1] = current;
+  const k = 2 / (period + 1);
+  for (let i = start + period; i < values.length; i++) {
+    if (!Number.isFinite(values[i])) continue;
+    current = values[i] * k + current * (1 - k);
+    out[i] = current;
   }
   return out;
 }
 
-function rsi(v,p=14){
-  if(v.length<=p)return 50;
-  let gain=0,loss=0;
-  for(let i=1;i<=p;i++){
-    let d=v[i]-v[i-1];
-    gain+=Math.max(d,0);
-    loss+=Math.max(-d,0);
+function rsiSeries(closes, period) {
+  const out = Array(closes.length).fill(null);
+  if (closes.length <= period) return out;
+  let gain = 0, loss = 0;
+  for (let i = 1; i <= period; i++) {
+    const change = closes[i] - closes[i - 1];
+    gain += Math.max(change, 0);
+    loss += Math.max(-change, 0);
   }
-  gain/=p;loss/=p;
-  for(let i=p+1;i<v.length;i++){
-    let d=v[i]-v[i-1];
-    gain=(gain*(p-1)+Math.max(d,0))/p;
-    loss=(loss*(p-1)+Math.max(-d,0))/p;
+  gain /= period; loss /= period;
+  out[period] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+  for (let i = period + 1; i < closes.length; i++) {
+    const change = closes[i] - closes[i - 1];
+    gain = (gain * (period - 1) + Math.max(change, 0)) / period;
+    loss = (loss * (period - 1) + Math.max(-change, 0)) / period;
+    out[i] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
   }
-  return loss===0?100:100-100/(1+gain/loss);
+  return out;
 }
 
-function atr(b,p=14){
-  let tr=[];
-  for(let i=1;i<b.length;i++){
-    tr.push(Math.max(
-      b[i].h-b[i].l,
-      Math.abs(b[i].h-b[i-1].c),
-      Math.abs(b[i].l-b[i-1].c)
-    ));
+function atrSeries(bars, period) {
+  const out = Array(bars.length).fill(null);
+  if (bars.length <= period) return out;
+  const tr = Array(bars.length).fill(null);
+  for (let i = 1; i < bars.length; i++) {
+    tr[i] = Math.max(
+      bars[i].high - bars[i].low,
+      Math.abs(bars[i].high - bars[i - 1].close),
+      Math.abs(bars[i].low - bars[i - 1].close)
+    );
   }
-  return tr.slice(-p).reduce((a,x)=>a+x,0)/Math.min(p,tr.length);
+  let sum = 0;
+  for (let i = 1; i <= period; i++) sum += tr[i];
+  out[period] = sum / period;
+  for (let i = period + 1; i < bars.length; i++) {
+    out[i] = (out[i - 1] * (period - 1) + tr[i]) / period;
+  }
+  return out;
 }
 
-function score(b){
-  let v=b.map(x=>x.c),i=v.length-1,price=v[i];
-  let f=ema(v,20),s=ema(v,50),t=ema(v,200);
-  if(!f[i]||!s[i]||!t[i])return {ok:false,score:0};
-
-  let trend=(price>f[i]?.33:-.33)+(f[i]>s[i]?.33:-.33)+(s[i]>t[i]?.34:-.34);
-  let m12=ema(v,12),m26=ema(v,26);
-  let hist=(m12[i]-m26[i])-(m12[i-1]-m26[i-1]);
-  let mac=Math.sign(hist);
-  let rs=Math.max(-1,Math.min(1,(rsi(v)-50)/20));
-  let st=v[i]>v[i-1]?.5:-.5;
-  let a=atr(b);
-  let mid=v.slice(-20).reduce((x,y)=>x+y,0)/20;
-  let sd=Math.sqrt(v.slice(-20).reduce((z,x)=>z+(x-mid)**2,0)/20);
-  let bb=Math.max(-1,Math.min(1,(price-mid)/(2*sd||1)));
-
-  let result=Math.max(-1,Math.min(1,
-    .30*trend+.20*mac+.20*Math.sign(price-v[Math.max(0,i-5)])+.15*rs+.10*st+.05*bb
-  ));
-
-  return {ok:true,score:result,rsi:rsi(v),atr:a};
+function stochasticSeries(bars, period = 14, smoothK = 3, smoothD = 3) {
+  const raw = Array(bars.length).fill(null);
+  for (let i = period - 1; i < bars.length; i++) {
+    let highest = -Infinity, lowest = Infinity;
+    for (let j = i - period + 1; j <= i; j++) {
+      highest = Math.max(highest, bars[j].high);
+      lowest = Math.min(lowest, bars[j].low);
+    }
+    raw[i] = highest === lowest ? 50 : 100 * (bars[i].close - lowest) / (highest - lowest);
+  }
+  const k = Array(bars.length).fill(null);
+  for (let i = 0; i < bars.length; i++) {
+    if (i < period - 1 + smoothK - 1) continue;
+    let sum = 0, valid = true;
+    for (let j = i - smoothK + 1; j <= i; j++) {
+      if (raw[j] === null) { valid = false; break; }
+      sum += raw[j];
+    }
+    if (valid) k[i] = sum / smoothK;
+  }
+  const d = Array(bars.length).fill(null);
+  for (let i = 0; i < bars.length; i++) {
+    if (i < period - 1 + smoothK + smoothD - 2) continue;
+    let sum = 0, valid = true;
+    for (let j = i - smoothD + 1; j <= i; j++) {
+      if (k[j] === null) { valid = false; break; }
+      sum += k[j];
+    }
+    if (valid) d[i] = sum / smoothD;
+  }
+  return { k, d };
 }
 
-function swingLevels(b,price,a){
-  let look=b.slice(-300);
-  let supports=look.filter(x=>x.l<price).map(x=>x.l).sort((x,y)=>y-x);
-  let resists=look.filter(x=>x.h>price).map(x=>x.h).sort((x,y)=>x-y);
-  let s1=supports[0]??price-2*a;
-  let s2=supports.find(x=>x<s1)??s1-1.5*a;
-  let r1=resists[0]??price+2*a;
-  let r2=resists.find(x=>x>r1)??r1+1.5*a;
-  return {s1,s2,r1,r2};
+function adxSeries(bars, period) {
+  const n = bars.length;
+  const adx = Array(n).fill(null), plusDI = Array(n).fill(null), minusDI = Array(n).fill(null);
+  if (n <= period * 2) return { adx, plusDI, minusDI };
+  const tr = Array(n).fill(0), plusDM = Array(n).fill(0), minusDM = Array(n).fill(0);
+  for (let i = 1; i < n; i++) {
+    const up = bars[i].high - bars[i - 1].high;
+    const down = bars[i - 1].low - bars[i].low;
+    plusDM[i] = up > down && up > 0 ? up : 0;
+    minusDM[i] = down > up && down > 0 ? down : 0;
+    tr[i] = Math.max(
+      bars[i].high - bars[i].low,
+      Math.abs(bars[i].high - bars[i - 1].close),
+      Math.abs(bars[i].low - bars[i - 1].close)
+    );
+  }
+  let trSm = 0, plusSm = 0, minusSm = 0;
+  for (let i = 1; i <= period; i++) {
+    trSm += tr[i]; plusSm += plusDM[i]; minusSm += minusDM[i];
+  }
+  const dx = Array(n).fill(null);
+  for (let i = period; i < n; i++) {
+    if (i > period) {
+      trSm = trSm - trSm / period + tr[i];
+      plusSm = plusSm - plusSm / period + plusDM[i];
+      minusSm = minusSm - minusSm / period + minusDM[i];
+    }
+    if (trSm > 0) {
+      plusDI[i] = 100 * plusSm / trSm;
+      minusDI[i] = 100 * minusSm / trSm;
+      const total = plusDI[i] + minusDI[i];
+      dx[i] = total > 0 ? 100 * Math.abs(plusDI[i] - minusDI[i]) / total : 0;
+    }
+  }
+  const firstAdx = period * 2 - 1;
+  let initial = 0;
+  for (let i = period; i <= firstAdx; i++) initial += dx[i] ?? 0;
+  adx[firstAdx] = initial / period;
+  for (let i = firstAdx + 1; i < n; i++) {
+    adx[i] = (adx[i - 1] * (period - 1) + (dx[i] ?? 0)) / period;
+  }
+  return { adx, plusDI, minusDI };
 }
 
-async function update(){
-  $('status').textContent='SYNCING MARKET DATA...';
+function bollingerSeries(closes, period) {
+  const mid = Array(closes.length).fill(null), upper = Array(closes.length).fill(null);
+  for (let i = period - 1; i < closes.length; i++) {
+    let sum = 0;
+    for (let j = i - period + 1; j <= i; j++) sum += closes[j];
+    const avg = sum / period;
+    let variance = 0;
+    for (let j = i - period + 1; j <= i; j++) variance += (closes[j] - avg) ** 2;
+    const sd = Math.sqrt(variance / period);
+    mid[i] = avg; upper[i] = avg + 2 * sd;
+  }
+  return { mid, upper };
+}
 
-  try{
-    let all=await Promise.all(frames.map(async f=>({
-      tf:f[0],w:f[1],name:f[2],bars:await getBars(f[0])
-    })));
+function buildIndicators(bars) {
+  const close = bars.map(b => b.close);
+  const fast = emaSeries(close, CONFIG.emaFast);
+  const slow = emaSeries(close, CONFIG.emaSlow);
+  const trend = emaSeries(close, CONFIG.emaTrend);
+  const rsi = rsiSeries(close, CONFIG.rsiPeriod);
+  const macdFast = emaSeries(close, 12), macdSlow = emaSeries(close, 26);
+  const macdLine = close.map((_, i) =>
+    macdFast[i] !== null && macdSlow[i] !== null ? macdFast[i] - macdSlow[i] : null
+  );
+  const signal = emaSeries(macdLine, 9);
+  const stoch = stochasticSeries(bars, 14, 3, 3);
+  const adx = adxSeries(bars, CONFIG.adxPeriod);
+  const bb = bollingerSeries(close, CONFIG.bbPeriod);
+  const atr = atrSeries(bars, CONFIG.atrPeriod);
+  return { fast, slow, trend, rsi, macdLine, signal, stoch, adx, bb, atr };
+}
 
-    let scored=all.map(x=>({...x,...score(x.bars)}));
-    let valid=scored.filter(x=>x.ok);
-    if(!valid.length)throw Error('Indicators warming up');
+// Port of ScoreTF() in the supplied MQL5 indicator.
+function scoreTimeframe(bars, currentPrice) {
+  const ind = buildIndicators(bars);
+  const i = bars.length - 2; // MQL5 uses shift 1: the last completed candle.
+  if (i < 205 || [ind.fast[i], ind.slow[i], ind.trend[i], ind.rsi[i],
+      ind.macdLine[i], ind.signal[i], ind.macdLine[i - 1], ind.signal[i - 1],
+      ind.stoch.k[i], ind.stoch.d[i], ind.adx.adx[i], ind.adx.plusDI[i],
+      ind.adx.minusDI[i], ind.bb.mid[i], ind.bb.upper[i]].some(v => v === null || !Number.isFinite(v))) {
+    return { ok: false, score: 0, indicators: ind };
+  }
+  const eF = ind.fast[i], eS = ind.slow[i], eT = ind.trend[i];
+  const trendScore = (currentPrice > eF ? .33 : -.33) + (eF > eS ? .33 : -.33) + (eS > eT ? .34 : -.34);
+  const h = ind.macdLine[i] - ind.signal[i];
+  const h2 = ind.macdLine[i - 1] - ind.signal[i - 1];
+  const macdScore = .6 * sign(h) + .4 * sign(h - h2);
+  const pdi = ind.adx.plusDI[i], mdi = ind.adx.minusDI[i], adx = ind.adx.adx[i];
+  const sumDI = pdi + mdi;
+  const dirScore = sumDI > 0 ? (pdi - mdi) / sumDI : 0;
+  const adxScore = clamp(dirScore * clamp(adx / 40, .25, 1) * 1.5, -1, 1);
+  const rsiScore = clamp((ind.rsi[i] - 50) / 20, -1, 1);
+  const k = ind.stoch.k[i], d = ind.stoch.d[i];
+  const stochScore = (k > d ? .5 : -.5) + (k < 20 ? .5 : (k > 80 ? -.5 : 0));
+  const half = ind.bb.upper[i] - ind.bb.mid[i];
+  const bbScore = half > 0 ? clamp((currentPrice - ind.bb.mid[i]) / half, -1, 1) : 0;
+  const score = clamp(.30 * trendScore + .20 * macdScore + .20 * adxScore +
+    .15 * rsiScore + .10 * stochScore + .05 * bbScore, -1, 1);
+  return { ok: true, score, atr: ind.atr[i], indicators: ind };
+}
 
-    let weighted=valid.reduce((a,x)=>a+x.score*x.w,0)/
-      valid.reduce((a,x)=>a+x.w,0);
+async function getTickFlow(serverNowMs) {
+  const start = serverNowMs - CONFIG.tickWindowSec * 1000;
+  const end = serverNowMs;
+  const trades = await fetchJSON(`${API}/aggTrades?symbol=BTCUSDT&startTime=${Math.floor(start)}&endTime=${Math.floor(end)}&limit=1000`);
+  if (!Array.isArray(trades) || trades.length < 20) return null;
+  let buyVolume = 0, sellVolume = 0;
+  for (const trade of trades) {
+    const qty = Number(trade.q) || 1;
+    // Binance m=true means the buyer was maker; the seller was taker/aggressor.
+    if (trade.m) sellVolume += qty;
+    else buyVolume += qty;
+  }
+  const total = buyVolume + sellVolume;
+  if (total <= 0) return null;
+  return { flow: (buyVolume - sellVolume) / total, buyShare: 100 * buyVolume / total, ticks: trades.length };
+}
 
-    let buy=100/(1+Math.exp(-5*weighted));
-    let sell=100-buy;
+async function getBook(mid) {
+  const book = await fetchJSON(`${API}/depth?symbol=BTCUSDT&limit=1000`);
+  const range = mid * CONFIG.bookRangePct / 100;
+  let bidVolume = 0, askVolume = 0;
+  for (const [priceText, qtyText] of book.bids || []) {
+    const price = Number(priceText);
+    if (Math.abs(price - mid) <= range) bidVolume += Number(qtyText);
+  }
+  for (const [priceText, qtyText] of book.asks || []) {
+    const price = Number(priceText);
+    if (Math.abs(price - mid) <= range) askVolume += Number(qtyText);
+  }
+  const total = bidVolume + askVolume;
+  return total > 0 ? { imbalance: (bidVolume - askVolume) / total } : null;
+}
 
-    let price=all[0].bars.at(-1).c;
-    let bar1=all[1].bars;
-    let atr1=score(bar1).atr;
-    let levels=swingLevels(bar1,price,atr1);
+// Port of FindLevels() with chronological candle data.
+function findLevels(bars, bid, atr) {
+  const look = bars.slice(-CONFIG.levelLookback);
+  let s1 = 0, s2 = 0, r1 = Infinity, r2 = Infinity;
+  const swing = CONFIG.swing;
+  for (let i = swing; i < look.length - swing; i++) {
+    let isLow = true, isHigh = true;
+    for (let k = 1; k <= swing; k++) {
+      if (look[i].low > look[i - k].low || look[i].low > look[i + k].low) isLow = false;
+      if (look[i].high < look[i - k].high || look[i].high < look[i + k].high) isHigh = false;
+      if (!isLow && !isHigh) break;
+    }
+    if (isLow && look[i].low < bid) {
+      const v = look[i].low;
+      if (v > s1) { s2 = s1; s1 = v; }
+      else if (v < s1 && v > s2) s2 = v;
+    }
+    if (isHigh && look[i].high > bid) {
+      const v = look[i].high;
+      if (v < r1) { r2 = r1; r1 = v; }
+      else if (v > r1 && v < r2) r2 = v;
+    }
+  }
+  if (s1 === 0) s1 = bid - 2 * atr;
+  if (s2 === 0) s2 = s1 - 1.5 * atr;
+  if (r1 === Infinity) r1 = bid + 2 * atr;
+  if (r2 === Infinity) r2 = r1 + 1.5 * atr;
+  return { s1, s2, r1, r2 };
+}
 
-    let buyFrom=levels.s1+.15*atr1;
-    let buySL=levels.s1-.6*atr1;
-    let sellFrom=levels.r1-.15*atr1;
-    let sellSL=levels.r1+.6*atr1;
+function renderTimeframes(results) {
+  $('timeframes').innerHTML = results.map(r => {
+    const state = !r.ok ? 'LOADING' : r.score > .1 ? 'UP' : r.score < -.1 ? 'DOWN' : 'FLAT';
+    const cls = !r.ok ? 'muted' : r.score > .1 ? 'green' : r.score < -.1 ? 'red' : 'muted';
+    const score = r.ok ? ` ${r.score >= 0 ? '+' : ''}${r.score.toFixed(2)}` : '';
+    return `<div class="tf-item"><div class="tf-name">${r.name}</div><div class="tf-state ${cls}">${state}${score}</div></div>`;
+  }).join('');
+}
 
-    let buyRisk=Math.max(buyFrom-buySL,atr1*.01);
-    let sellRisk=Math.max(sellSL-sellFrom,atr1*.01);
-    let buyRR=(levels.r1-buyFrom)/buyRisk;
-    let sellRR=(sellFrom-levels.s1)/sellRisk;
+function render(data) {
+  const digits = priceDigits(data.mid);
+  $('lastPrice').textContent = fmt(data.mid, digits);
+  $('buyPct').textContent = data.buyPct.toFixed(1);
+  $('sellPct').textContent = data.sellPct.toFixed(1);
+  $('buyBar').style.width = `${data.buyPct}%`;
+  $('verdict').textContent = `${data.verdict}  (confluence ${Math.max(data.agreeBuy, data.agreeSell)}/${data.used} TFs)`;
+  $('verdict').style.color = data.verdict.includes('BUY') && !data.verdict.includes('SELL') ? 'var(--green)' :
+    data.verdict.includes('SELL') ? 'var(--red)' : 'var(--gold)';
+  renderTimeframes(data.timeframes);
 
-    $('buy').textContent=buy.toFixed(1);
-    $('sell').textContent=sell.toFixed(1);
-    $('bar').style.width=buy+'%';
+  $('tickFlow').textContent = data.flow
+    ? `Tick flow 300s: ${data.flow.flow >= 0 ? '+' : ''}${data.flow.flow.toFixed(2)} (buy ${data.flow.buyShare.toFixed(0)}%, ${data.flow.ticks} trades)`
+    : 'Tick flow: n/a (public trade sample unavailable)';
+  $('orderBook').textContent = data.book
+    ? `Order book imbalance: ${data.book.imbalance >= 0 ? '+' : ''}${data.book.imbalance.toFixed(2)}`
+    : 'Order book: public depth unavailable';
+  $('quoteLine').textContent = `Bid ${fmt(data.bid,digits)}  Ask ${fmt(data.ask,digits)}  Spread ${fmt(data.ask-data.bid,digits)}  ATR(H1) ${fmt(data.atr,digits)}`;
 
-    $('verdict').textContent=
-      buy>=70?'STRONG BUY BIAS':
-      buy>=58?'BUY BIAS':
-      sell>=70?'STRONG SELL BIAS':
-      sell>=58?'SELL BIAS':'NEUTRAL / WAIT';
+  $('buyFrom').textContent = fmt(data.buyFrom,digits);
+  $('buySL').textContent = fmt(data.buySL,digits);
+  $('buyTP1').textContent = fmt(data.levels.r1,digits);
+  $('buyTP2').textContent = fmt(data.levels.r2,digits);
+  $('buyRR').textContent = fmt(data.buyRR,1);
+  $('sellFrom').textContent = fmt(data.sellFrom,digits);
+  $('sellSL').textContent = fmt(data.sellSL,digits);
+  $('sellTP1').textContent = fmt(data.levels.s1,digits);
+  $('sellTP2').textContent = fmt(data.levels.s2,digits);
+  $('sellRR').textContent = fmt(data.sellRR,1);
+  $('serverTime').textContent = `Server: ${new Date(data.serverTime).toLocaleTimeString()}`;
+}
+function tfBrief(r) {
+  if (!r || !r.ok) return 'loading';
+  return `${r.score > .1 ? 'UP' : r.score < -.1 ? 'DOWN' : 'FLAT'} ${r.score >= 0 ? '+' : ''}${r.score.toFixed(2)}`;
+}
 
-    $('tf').innerHTML=scored.map(x=>
-      `<div class="${x.score>.1?'green':x.score<-.1?'red':'muted'}">
-      ${x.name}<br>${x.ok?(x.score>.1?'▲ UP':x.score<-.1?'▼ DOWN':'— FLAT'):'—'}
-      </div>`
-    ).join('');
+async function update() {
+  if (refreshing) return;
+  refreshing = true;
+  setStatus('UPDATING');
+  try {
+    const [barSets, quote, server] = await Promise.all([
+      Promise.all(CONFIG.timeframes.map(async tf => ({
+        ...tf, bars: await getBars(tf.interval)
+      }))),
+      fetchJSON(`${API}/ticker/bookTicker?symbol=BTCUSDT`),
+      fetchJSON(`${API}/time`)
+    ]);
 
-    $('quote').textContent='PRICE '+fmt(price);
-    $('book').textContent='BOOK: PUBLIC FEED';
-    $('flow').textContent='FLOW: OHLCV';
-    $('atrinfo').textContent='ATR(H1) '+fmt(atr1);
+    const bid = Number(quote.bidPrice), ask = Number(quote.askPrice);
+    if (!(bid > 0 && ask > 0)) throw new Error('No valid quote received');
+    const mid = (bid + ask) / 2;
+    // Optional exchange flow/depth features. They are not MT5 broker data.
+    const [flowResult, bookResult] = await Promise.all([
+      getTickFlow(server.serverTime).catch(() => null),
+      getBook(mid).catch(() => null)
+    ]);
+    const timeframes = barSets.map(item => ({
+      ...item, ...scoreTimeframe(item.bars, mid)
+    }));
+    const valid = timeframes.filter(x => x.ok);
+    if (valid.length === 0) throw new Error('Indicators are still loading history');
 
-    $('buyfrom').textContent=fmt(buyFrom);
-    $('buySL').textContent=fmt(buySL);
-    $('buyTP1').textContent=fmt(levels.r1);
-    $('buyTP2').textContent=fmt(levels.r2);
-    $('buyRR').textContent='RR '+fmt(buyRR);
+    let techSum = 0, weightSum = 0, agreeBuy = 0, agreeSell = 0;
+    for (const tf of valid) {
+      techSum += tf.score * tf.weight;
+      weightSum += tf.weight;
+      if (tf.score > .1) agreeBuy++;
+      else if (tf.score < -.1) agreeSell++;
+    }
+    const tech = techSum / weightSum;
+    let numerator = CONFIG.weightTech * tech;
+    let denominator = CONFIG.weightTech;
+    if (flowResult) { numerator += CONFIG.weightFlow * flowResult.flow; denominator += CONFIG.weightFlow; }
+    if (bookResult) { numerator += CONFIG.weightBook * bookResult.imbalance; denominator += CONFIG.weightBook; }
+    const score = clamp(numerator / denominator, -1, 1);
+    const buyPct = 100 / (1 + Math.exp(-CONFIG.sensitivity * 2 * score));
+    const sellPct = 100 - buyPct;
 
-    $('sellfrom').textContent=fmt(sellFrom);
-    $('sellSL').textContent=fmt(sellSL);
-    $('sellTP1').textContent=fmt(levels.s1);
-    $('sellTP2').textContent=fmt(levels.s2);
-    $('sellRR').textContent='RR '+fmt(sellRR);
+    let verdict;
+    if (buyPct >= 70) verdict = 'STRONG BUY';
+    else if (buyPct >= 58) verdict = 'BUY';
+    else if (sellPct >= 70) verdict = 'STRONG SELL';
+    else if (sellPct >= 58) verdict = 'SELL';
+    else verdict = 'NEUTRAL / WAIT';
 
-    $('status').textContent='● LIVE • '+new Date().toLocaleTimeString();
+    const h1 = barSets[1].bars;
+    const h1Score = timeframes[1];
+    let atr = h1Score.ok ? h1Score.atr : mid * .005;
+    if (!(atr > 0)) atr = mid * .005;
+    const levels = findLevels(h1, bid, atr);
+    const buyFrom = levels.s1 + CONFIG.entryAtr * atr;
+    const buySL = levels.s1 - CONFIG.slAtr * atr;
+    const sellFrom = levels.r1 - CONFIG.entryAtr * atr;
+    const sellSL = levels.r1 + CONFIG.slAtr * atr;
+    const point = Math.max(mid * 1e-8, .01);
+    const buyRisk = Math.max(buyFrom + (ask - bid) - buySL, point);
+    const sellRisk = Math.max(sellSL - sellFrom + (ask - bid), point);
+    const buyRR = (levels.r1 - buyFrom) / buyRisk;
+    const sellRR = (sellFrom - levels.s1) / sellRisk;
 
-  }catch(e){
-    $('status').textContent='FEED UNAVAILABLE';
-    $('verdict').textContent=e.message;
+    latest = {
+      bid, ask, mid, serverTime: server.serverTime, flow: flowResult, book: bookResult,
+      timeframes, agreeBuy, agreeSell, used: valid.length, buyPct, sellPct, verdict,
+      atr, levels, buyFrom, buySL, sellFrom, sellSL, buyRR, sellRR
+    };
+    render(latest);
+    setStatus('PUBLIC FEED LIVE', true);
+  } catch (error) {
+    setStatus('FEED UNAVAILABLE');
+    $('verdict').textContent = error.message || 'Market data unavailable';
+    $('verdict').style.color = 'var(--gold)';
+  } finally {
+    refreshing = false;
   }
 }
 
-$('refresh').onclick=update;
+$('copyBuy').addEventListener('click', () => copyText(latest ? fmt(latest.buyFrom, priceDigits(latest.mid)) : '', 'BUY FROM'));
+$('copySell').addEventListener('click', () => copyText(latest ? fmt(latest.sellFrom, priceDigits(latest.mid)) : '', 'SELL FROM'));
+$('copyBoth').addEventListener('click', () => {
+  if (!latest) { toast('Prices are not ready yet'); return; }
+  const d = priceDigits(latest.mid);
+  copyText(`BUY FROM: ${fmt(latest.buyFrom,d)}\nSELL FROM: ${fmt(latest.sellFrom,d)}`, 'BUY + SELL');
+});
+$('refresh').addEventListener('click', update);
 update();
-setInterval(update,60000);
+refreshTimer = setInterval(update, CONFIG.refreshMs);
 </script>
 </body>
 </html>
